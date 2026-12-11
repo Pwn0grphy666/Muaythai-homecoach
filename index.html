@@ -1,0 +1,1192 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Muay-Thai Home-Coach</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+/* Layout: Fight-Card-Liste. Rote Ecke = Arbeit, blaue Ecke = Pause. Große Zahlen, aus zwei Metern lesbar. */
+:root{
+  --bg:#ECEEF1; --surface:#FFFFFF; --surface-2:#E1E4E9; --ink:#14161B; --muted:#5A606C; --line:#CBD0D8;
+  --red:#C62820; --blue:#1F49B6; --on-accent:#FFFFFF;
+  --far:#A2A8B2; --focus:#C62820; --mat:#C6CBD3; --prop:#6B7280; --backdrop:rgba(12,14,18,.45);
+  --f-display:"Anton","Impact","Arial Narrow Bold",sans-serif;
+  --f-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-cond:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1115; --surface:#181B21; --surface-2:#21252C; --ink:#ECEEF2; --muted:#9CA3B0; --line:#2C313A;
+    --red:#FF5246; --blue:#6E90FF; --on-accent:#0F1115;
+    --far:#5C636F; --focus:#FF5246; --mat:#2E333C; --prop:#8C94A2; --backdrop:rgba(0,0,0,.6);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1115; --surface:#181B21; --surface-2:#21252C; --ink:#ECEEF2; --muted:#9CA3B0; --line:#2C313A;
+  --red:#FF5246; --blue:#6E90FF; --on-accent:#0F1115;
+  --far:#5C636F; --focus:#FF5246; --mat:#2E333C; --prop:#8C94A2; --backdrop:rgba(0,0,0,.6);
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--f-body);font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased}
+body.lock{overflow:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+button{font-family:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* Kopf */
+.top{padding-block:22px 10px}
+.eyebrow{font-family:var(--f-cond);font-weight:700;text-transform:uppercase;letter-spacing:.14em;font-size:13px;color:var(--red);margin:0}
+h1{font-family:var(--f-display);font-weight:400;font-size:clamp(42px,12vw,68px);line-height:.92;margin:6px 0 0;text-transform:uppercase;letter-spacing:.01em;text-wrap:balance}
+.setup{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:16px}
+.setup-group{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.setup-label{font-family:var(--f-cond);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);width:100%}
+.chip{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 14px/1 var(--f-body);padding:0 12px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:36px}
+.chip::before{content:"+";font-weight:600;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip[aria-pressed="true"]::before{content:"✓";color:var(--bg)}
+.chip.fixed{cursor:default}
+.chip.plain::before{content:none}
+.hint{font-size:13px;color:var(--muted);margin:10px 0 0;max-width:62ch}
+
+/* Tabs */
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:6px}
+.tab{appearance:none;background:none;border:0;font:700 17px/1 var(--f-cond);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);padding:15px 10px 12px;border-bottom:3px solid transparent;cursor:pointer;margin-bottom:-1px}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--red)}
+main{padding-block:18px 56px}
+.lead{color:var(--muted);margin:0 0 16px;max-width:62ch}
+
+/* Sessions */
+.sess-list{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:760px){.sess-list{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+.sess{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 16px}
+.sess.first{border-color:var(--ink)}
+.sess-min{display:flex;flex-direction:column;align-items:center;min-width:54px;padding-top:2px}
+.sess-min .num{font-family:var(--f-display);font-size:46px;line-height:1;color:var(--red);font-variant-numeric:tabular-nums}
+.sess-min .unit{font:700 12px/1 var(--f-cond);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:5px}
+.sess h3{font-family:var(--f-display);font-weight:400;font-size:25px;line-height:1.02;margin:0;text-transform:uppercase;letter-spacing:.02em;text-wrap:balance}
+.sess .sub{margin:6px 0 0;color:var(--muted);font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{font:700 12px/1 var(--f-cond);letter-spacing:.08em;text-transform:uppercase;padding:5px 8px;border-radius:6px;background:var(--surface-2);color:var(--muted)}
+.actions{display:flex;gap:8px;margin-top:14px;grid-column:1/-1}
+.btn{appearance:none;border:0;border-radius:10px;font:700 16px/1 var(--f-cond);text-transform:uppercase;letter-spacing:.1em;padding:0 18px;min-height:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink)}
+.btn.primary{background:var(--red);color:var(--on-accent);flex:1}
+.btn.ghost{background:var(--surface-2)}
+.btn.small{min-height:36px;font-size:14px;padding:0 12px;border-radius:8px}
+.flow{grid-column:1/-1;margin:14px 0 0;padding:0;list-style:none;counter-reset:f;border-top:1px solid var(--line)}
+.flow li{counter-increment:f;display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.flow li::before{content:counter(f);font:700 14px/1 var(--f-cond);color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.flow li > button{appearance:none;background:none;border:0;padding:4px 0;text-align:left;color:var(--ink);cursor:pointer;min-width:0}
+.flow .fn{display:block;font-weight:600;font-size:15px}
+.flow .lab,.flow .swap{display:block;font-size:13px;color:var(--muted)}
+.flow .swap{color:var(--blue)}
+.flow .dur{font:600 15px/1 var(--f-cond);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.recent{margin-top:28px}
+.week{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:14px}
+.week p{margin:0;max-width:66ch;font-size:15px}
+.week b{font-weight:600}
+.sec-h{font:700 14px/1 var(--f-cond);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.recent ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.recent li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.recent li span:last-child{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.recent .empty{color:var(--muted);font-size:15px;margin:0}
+.recent .wk{margin:0 0 10px;font-size:15px}
+.recent .wk b{font-weight:600;color:var(--red);font-variant-numeric:tabular-nums}
+.p-done .cheer{font-size:17px;margin:10px 0 0;max-width:40ch}
+
+/* Katalog */
+.cats{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin-bottom:10px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cats .chip{white-space:nowrap;flex:none}
+.cats .chip::before{content:none}
+.cats .chip .ct{font:700 12px/1 var(--f-cond);opacity:.65}
+.cat-h{font-family:var(--f-display);font-weight:400;font-size:24px;text-transform:uppercase;letter-spacing:.02em;margin:26px 0 10px}
+.cat-h:first-child{margin-top:4px}
+.ex-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:620px){.ex-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:900px){.ex-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.excard{appearance:none;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0;overflow:hidden;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;min-width:0}
+.excard:hover{border-color:var(--muted)}
+.excard .thumb{display:block;background:var(--surface-2);padding:4px 6px 0}
+.excard .info{padding:10px 12px 12px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.excard .nm{font-weight:600;font-size:15px;line-height:1.25}
+.excard .mt{font:600 14px/1.1 var(--f-cond);color:var(--muted);letter-spacing:.04em;display:flex;gap:8px;flex-wrap:wrap}
+.eq{color:var(--blue)}
+.eq.miss{color:var(--muted);text-decoration:line-through}
+
+/* Skizzen */
+.fig{display:block;width:100%;height:auto;overflow:visible}
+.fig .lm{fill:none;stroke:var(--ink);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.fig .far{stroke:var(--far)}
+.fig .hn{stroke-width:4.5}
+.fig .hd{fill:var(--ink)}
+.fig .gr{stroke:var(--line);stroke-width:2;stroke-linecap:round}
+.fig .mat{fill:var(--mat)}
+.fig .fc{fill:var(--focus);opacity:.18}
+.fig .fcr{fill:none;stroke:var(--focus);stroke-width:1.5;stroke-dasharray:3 3;opacity:.75}
+.fig .band{fill:none;stroke:var(--blue);stroke-width:2.5;stroke-linecap:round}
+.fig .anc{fill:var(--blue)}
+.fig .rope{fill:none;stroke:var(--prop);stroke-width:2}
+.fig .wall{stroke:var(--prop);stroke-width:5;stroke-linecap:round}
+.fig .db rect{fill:var(--prop)}
+.fig .ghost{opacity:.16}
+.fig .fr{transition:opacity .2s ease-out}
+@media (prefers-reduced-motion: reduce){.fig .fr{transition:none}}
+
+/* Detail-Sheet */
+.sheet{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;background:var(--backdrop)}
+.sheet-panel{position:relative;background:var(--surface);width:100%;max-width:640px;max-height:calc(100% - 28px);overflow:auto;border-radius:18px 18px 0 0;padding-top:14px;padding-bottom:calc(22px + env(safe-area-inset-bottom,0px));padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+@media (min-width:700px){.sheet{align-items:center}.sheet-panel{border-radius:18px;max-height:calc(100% - 48px)}}
+.sheet-close{position:absolute;top:10px;right:max(10px,env(safe-area-inset-right,0px));width:44px;height:44px;border-radius:50%;border:0;background:var(--surface-2);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.sh-title{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,8vw,40px);line-height:1;text-transform:uppercase;margin:6px 56px 0 0;text-wrap:balance}
+.sh-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sh-fig{margin:16px auto 0;max-width:380px;background:var(--surface-2);border-radius:14px;padding:8px 10px 2px}
+.legend{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin:8px 0 0;justify-content:center}
+.legend i{width:14px;height:14px;border-radius:50%;background:var(--focus);opacity:.35;flex:none}
+.sh-h{font:700 14px/1 var(--f-cond);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:22px 0 8px}
+.cues{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.cues li{display:grid;grid-template-columns:12px minmax(0,1fr);gap:10px;align-items:baseline;font-size:16px}
+.cues li::before{content:"";width:8px;height:8px;background:var(--ink);border-radius:2px;transform:translateY(-1px)}
+.err{margin-top:18px;background:var(--surface-2);border-radius:12px;padding:12px 14px}
+.err h4{margin:0 0 4px;font:700 14px/1 var(--f-cond);letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
+.err p{margin:0}
+.note{font-size:15px;color:var(--muted);margin:14px 0 0}
+.note.swapnote{color:var(--blue)}
+.sh-actions{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+.sh-actions .btn.primary{flex:1 1 220px}
+
+/* Player */
+.player{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;--phase:var(--blue)}
+.player[data-phase="work"]{--phase:var(--red)}
+.p-top{display:flex;align-items:center;gap:10px;padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:8px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+.icon-btn{appearance:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--surface-2);color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none}
+.icon-btn[aria-pressed="false"]{color:var(--muted)}
+.icon-btn[aria-pressed="false"] .on{display:none}
+.icon-btn[aria-pressed="true"] .off{display:none}
+.p-title{flex:1;min-width:0;text-align:center}
+.p-title b{display:block;font:700 15px/1.1 var(--f-cond);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-title span{font:600 14px/1.2 var(--f-cond);color:var(--muted);font-variant-numeric:tabular-nums}
+.p-bar{height:5px;background:var(--surface-2)}
+.p-bar i{display:block;height:100%;width:0;background:var(--phase)}
+.p-main{flex:1;overflow:auto}
+.p-inner{max-width:560px;margin:0 auto;padding-block:14px 24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.p-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.p-phase{font:700 15px/1 var(--f-cond);letter-spacing:.16em;text-transform:uppercase;background:var(--phase);color:var(--on-accent);padding:8px 12px;border-radius:6px}
+.p-side{font:700 16px/1 var(--f-cond);color:var(--phase);letter-spacing:.08em;text-transform:uppercase}
+.p-time{font:700 clamp(88px,28vw,140px)/.88 var(--f-cond);font-variant-numeric:tabular-nums;color:var(--phase);margin:12px 0 6px;letter-spacing:-.01em}
+.p-up{font:700 14px/1 var(--f-cond);letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin:0 0 6px}
+.p-name{font-family:var(--f-display);font-weight:400;font-size:clamp(30px,8.5vw,42px);line-height:1;text-transform:uppercase;margin:0;text-wrap:balance}
+.p-label{color:var(--muted);margin:8px 0 0;font-weight:500}
+.p-fig{margin:16px auto 0;max-width:330px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px 10px 2px}
+.p-cues{margin-top:16px}
+.p-cues .cues li{font-size:15.5px}
+.p-cues .err{margin-top:12px;padding:10px 12px}
+.p-next{margin:16px 0 0;font-size:15px;color:var(--muted)}
+.p-next b{color:var(--ink);font-weight:600}
+.p-ctrl{border-top:1px solid var(--line);background:var(--bg);padding-top:10px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.p-ctrl-in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:10px}
+.p-ctrl .btn{min-height:56px;width:100%}
+.p-ctrl .btn.primary{background:var(--phase)}
+.paused .p-phase{background:var(--muted)}
+.paused .p-time{opacity:.45}
+.p-confirm{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding-top:18px;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));z-index:2;box-shadow:0 -12px 30px rgba(0,0,0,.18)}
+.p-confirm-in{max-width:560px;margin:0 auto}
+.p-confirm p{margin:0 0 12px;font:700 20px/1.2 var(--f-cond);text-transform:uppercase;letter-spacing:.06em}
+.p-confirm div{display:flex;gap:8px}
+.p-confirm .btn{flex:1}
+.p-done{max-width:560px;margin:0 auto;padding-block:40px 24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.p-done h2{font-family:var(--f-display);font-weight:400;font-size:clamp(36px,10vw,52px);line-height:1;text-transform:uppercase;margin:8px 0 0}
+.done-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0}
+.done-stats div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.done-stats b{display:block;font-family:var(--f-display);font-weight:400;font-size:44px;line-height:1;color:var(--red);font-variant-numeric:tabular-nums}
+.done-stats span{font:700 13px/1 var(--f-cond);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.p-done .btn{width:100%}
+.p-done .hint{margin-top:14px}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">Muay Thai · Training zuhause</p>
+    <h1>Home-Coach</h1>
+    <div class="setup">
+      <div class="setup-group" id="equip" aria-label="Ausrüstung zuhause"></div>
+      <div class="setup-group">
+        <span class="setup-label">Ansage</span>
+        <button class="chip" type="button" id="voiceBtn" aria-pressed="true">Stimme</button>
+        <button class="chip" type="button" id="beepBtn" aria-pressed="true">Töne</button>
+        <button class="chip" type="button" id="coachBtn" aria-pressed="true">Tipps & Ansporn</button>
+        <button class="chip plain" type="button" id="testBtn">Testen</button>
+      </div>
+    </div>
+    <p class="hint">Am iPhone den Lautlos-Schalter aus, sonst fehlen die Töne. Fehlt dir ein Teil, nehmen die Sessions automatisch eine Ersatzübung.</p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Bereiche">
+  <div class="wrap" role="tablist">
+    <button class="tab" type="button" role="tab" id="tab-sessions" data-tab="sessions" aria-selected="true" aria-controls="view-sessions">Sessions</button>
+    <button class="tab" type="button" role="tab" id="tab-catalog" data-tab="catalog" aria-selected="false" aria-controls="view-catalog">Übungen</button>
+  </div>
+</nav>
+
+<main>
+  <div class="wrap">
+    <section id="view-sessions" role="tabpanel" aria-labelledby="tab-sessions">
+      <p class="lead">Start drücken, Handy hinlegen. Die Stimme sagt Übung, Dauer und Seitenwechsel an. Skizze und Ausführung stehen auf dem Screen.</p>
+      <div class="week">
+        <h2 class="sec-h">Vorschlag pro Woche</h2>
+        <p>Neben deinen Gym-Tagen: 1× <b>Kraft & Core</b>, 1× <b>Shadowboxing-Runden</b> oder <b>Stance & Footwork</b>, 1× <b>Hüfte & Beine</b>. Ab Woche 5 Kraft zweimal. Kopf voll oder wenig Zeit: <b>Einstieg</b> zählt auch.</p>
+      </div>
+      <div class="sess-list" id="sessList"></div>
+      <div class="recent" id="recent"></div>
+    </section>
+    <section id="view-catalog" role="tabpanel" aria-labelledby="tab-catalog" hidden>
+      <p class="lead">Tippe auf eine Übung für Skizze, Ausführung und typischen Fehler. Der rote Kreis zeigt, wo du es spüren solltest.</p>
+      <div class="cats" id="cats" role="group" aria-label="Kategorie"></div>
+      <div id="catalog"></div>
+    </section>
+  </div>
+</main>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+    <button class="sheet-close" type="button" id="sheetClose" aria-label="Schließen"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<div class="player" id="player" hidden data-phase="ready" role="dialog" aria-modal="true" aria-label="Training läuft">
+  <div class="p-top">
+    <button class="icon-btn" type="button" id="pClose" aria-label="Session beenden"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+    <div class="p-title"><b id="pSess"></b><span id="pStep"></span></div>
+    <button class="icon-btn" type="button" id="pVoice" aria-pressed="true" aria-label="Stimme an oder aus"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path class="off" d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="p-bar"><i id="pBar"></i></div>
+  <div class="p-main" id="pMain">
+    <div class="p-inner" id="pRun">
+      <div class="p-row"><span class="p-phase" id="pPhase">Bereit</span><span class="p-side" id="pSide"></span></div>
+      <div class="p-time" id="pTime" aria-live="off">0:10</div>
+      <p class="p-up" id="pUp">Als Nächstes</p>
+      <h2 class="p-name" id="pName"></h2>
+      <p class="p-label" id="pLabel"></p>
+      <div class="p-fig" id="pFig"></div>
+      <div class="p-cues" id="pCues"></div>
+      <p class="p-next" id="pNext"></p>
+    </div>
+    <div class="p-done" id="pDone" hidden></div>
+  </div>
+  <div class="p-ctrl" id="pCtrl">
+    <div class="p-ctrl-in">
+      <button class="btn ghost" type="button" id="pPrev" aria-label="Zurück"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M19 5L9 12l10 7z" fill="currentColor"/></svg></button>
+      <button class="btn primary" type="button" id="pPlay"><span id="pPlayTxt">Pause</span></button>
+      <button class="btn ghost" type="button" id="pNextBtn" aria-label="Überspringen"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 5l10 7-10 7z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+  <div class="p-confirm" id="pConfirm" hidden>
+    <div class="p-confirm-in">
+      <p>Session beenden?</p>
+      <div><button class="btn ghost" type="button" id="pResume">Weiter</button><button class="btn primary" type="button" id="pQuit">Beenden</button></div>
+    </div>
+  </div>
+</div>
+
+<script id="core">
+/* ===== Strichfiguren: Vorwärtskinematik. Winkel in Grad, 0 = rechts, 90 = unten. Figur schaut nach rechts. ===== */
+const VW=240, VH=200, G=184;
+const LEN={torso:50,neck:14,head:10,ua:26,fa:24,th:34,sh:34,foot:9,hand:6};
+const BASE={t:-90,tc:0,hd:0,na:93,nf:92,fa:87,ff:88,nt:91,ns:90,ft:89,fs:90,sw:0,hw:0,front:false,lift:0,dx:0};
+const D2R=Math.PI/180;
+const dir=(a,l)=>[Math.cos(a*D2R)*l,Math.sin(a*D2R)*l];
+const add=(p,v)=>[p[0]+v[0],p[1]+v[1]];
+
+const GUARD={na:55,nf:-95,fa:65,ff:-98};
+const STANCE_LEGS={nt:70,ns:85,nfo:0,ft:112,fs:108,ffo:25};
+const CLINCH_ARMS={na:-18,nf:28,fa:-10,ff:32};
+const HIPS_HANDS={na:120,nf:60,fa:122,ff:58};
+const FRONT={front:true,sw:12,hw:8};
+
+const POSES={
+  stand:{na:93,nf:92,fa:87,ff:88,nt:91,ns:90,ft:89,fs:90,nfo:0,ffo:0},
+  stance:{t:-88,hd:6,...GUARD,...STANCE_LEGS},
+  stepB:{$:'stance',dx:24},
+  pivotB:{$:'stance',ft:135,fs:128,ffo:45},
+  jab:{$:'stance',t:-84,na:-4,nf:-4,nha:-4},
+  cross:{$:'stance',t:-78,fa:-6,ff:-6,fha:-6,ft:118,fs:112,ffo:40},
+  teepChamber:{$:'stance',t:-96,nt:-8,ns:95,nfo:5,ft:100,fs:94,ffo:20},
+  teep:{$:'stance',t:-108,nt:-12,ns:-8,nfo:-95,ft:95,fs:92,ffo:0},
+  roundhouse:{t:-122,hd:25,na:125,nf:150,fa:55,ff:-100,nt:-5,ns:-5,nfo:-5,ft:96,fs:92,ffo:35},
+  lowkick:{t:-115,hd:18,na:125,nf:150,fa:55,ff:-100,nt:25,ns:35,nfo:-50,ft:96,fs:92,ffo:35},
+  check:{$:'stance',nt:-15,ns:80,nfo:-5,ft:95,fs:90,ffo:10},
+  clinch:{$:'stance',t:-92,...CLINCH_ARMS},
+  knee:{t:-100,hd:10,...CLINCH_ARMS,nt:-40,ns:65,nfo:20,ft:100,fs:92,ffo:30},
+  pummelA:{$:'stance',t:-90,na:-15,nf:-35,fa:50,ff:-10},
+  pummelB:{$:'stance',t:-90,na:50,nf:-10,fa:-15,ff:-35},
+  neck:{$:'stand',na:0,nf:-130,nha:-130},
+  ropeA:{t:-88,na:100,nf:30,fa:96,ff:35,nt:85,ns:97,ft:90,fs:100,nfo:20,ffo:20,props:[{rope:1}]},
+  ropeB:{$:'ropeA',lift:8,ns:93,fs:96,nfo:35,ffo:35},
+  ghostA:{$:'ropeA',props:[]},
+  ghostB:{$:'ropeB',props:[]},
+  jackA:{...FRONT,na:85,nf:88,fa:95,ff:92,nt:92,ns:90,ft:88,fs:90},
+  jackB:{...FRONT,na:-40,nf:-55,fa:-140,ff:-125,nt:68,ns:70,ft:112,fs:110},
+  armsSide:{...FRONT,na:2,nf:0,fa:178,ff:180,nt:92,ns:90,ft:88,fs:90},
+  armsUp:{$:'armsSide',na:-45,nf:-50,fa:-135,ff:-130},
+  stanceFront:{...FRONT,na:85,nf:-95,fa:95,ff:-85,nt:78,ns:94,ft:102,fs:86},
+  stanceFrontB:{$:'stanceFront',dx:26},
+  squatB:{t:-58,hd:-15,na:-5,nf:-3,fa:0,ff:2,nt:12,ns:108,nfo:0,ft:15,fs:106,ffo:0},
+  gobletA:{$:'stand',na:70,nf:-60,fa:72,ff:-62,nha:-60,props:[{db:'nhand'}]},
+  gobletB:{$:'squatB',na:70,nf:-60,fa:72,ff:-62,nha:-60,props:[{db:'nhand'}]},
+  lungeB:{t:-90,na:95,nf:90,fa:85,ff:90,nt:20,ns:95,nfo:0,ft:100,fs:172,ffo:100},
+  pushUp:{t:-20,hd:5,na:95,nf:92,fa:92,ff:90,nha:0,fha:0,nt:160,ns:160,ft:161,fs:161,nfo:90,ffo:90},
+  pushDown:{t:-7,hd:3,na:170,nf:60,fa:168,ff:62,nha:0,fha:0,nt:173,ns:173,ft:173,fs:173,nfo:90,ffo:90},
+  plank:{t:-8,hd:5,na:90,nf:0,fa:92,ff:2,nha:0,fha:2,nt:172,ns:172,ft:172,fs:172,nfo:90,ffo:90},
+  mtnA:{$:'pushUp',nt:35,ns:165,nfo:175},
+  mtnB:{$:'pushUp',ft:35,fs:165,ffo:175},
+  jumpUp:{t:-90,na:-75,nf:-80,fa:-105,ff:-100,nt:92,ns:92,ft:88,fs:90,nfo:30,ffo:30,lift:10},
+  bridgeA:{t:178,hd:28,na:-3,nf:0,fa:-1,ff:0,nha:0,fha:0,nt:-52,ns:72,nfo:0,ft:-50,fs:70,ffo:0},
+  bridgeB:{t:153,hd:25,na:0,nf:0,fa:2,ff:0,nha:0,fha:0,nt:-20,ns:92,nfo:0,ft:-18,fs:93,ffo:0},
+  deadbugA:{t:180,hd:28,na:-88,nf:-90,nha:-90,fa:-92,ff:-90,fha:-90,nt:-88,ns:0,nfo:-90,ft:-92,fs:2,ffo:-88},
+  deadbugB:{$:'deadbugA',na:-150,nf:-160,nha:-160,ft:-12,fs:-8,ffo:-95},
+  sidePlank:{...FRONT,sw:6,hw:2,t:-13,na:90,nf:90,nha:90,fa:-90,ff:-90,nt:167,ns:167,ft:167,fs:167,nfo:100,ffo:100,ls:{nf:.15,nha:.01,nfo:.6,ffo:.6}},
+  hipFlexor:{t:-94,na:-98,nf:-92,nha:-92,fa:70,ff:40,nt:108,ns:180,nfo:180,ft:2,fs:93,ffo:0},
+  deepSquat:{t:-68,hd:-10,na:70,nf:-30,fa:66,ff:-34,nt:-22,ns:108,nfo:0,ft:-18,fs:106,ffo:0},
+  cossackA:{...FRONT,t:-80,hd:-5,na:100,nf:-120,fa:80,ff:-60,nt:18,ns:96,nfo:-10,ft:136,fs:137,ffo:-120},
+  cossackB:{$:'cossackA',mirror:true},
+  pigeon:{t:-62,hd:-20,na:88,nf:90,fa:86,ff:92,nha:0,fha:0,nt:20,ns:180,nfo:180,ft:170,fs:175,ffo:180,ls:{ns:.35}},
+  butterfly:{...FRONT,t:-88,hd:5,na:100,nf:95,fa:80,ff:85,nt:-12,ns:165,nfo:90,ft:192,fs:15,ffo:90,ls:{nfo:.5,ffo:.5}},
+  hamstring:{t:-50,hd:-10,na:60,nf:50,fa:58,ff:52,nt:0,ns:0,nfo:-90,ft:-3,fs:-3,ffo:-93},
+  legSwingA:{t:-90,...HIPS_HANDS,nt:-25,ns:-20,nfo:-110,ft:90,fs:90,ffo:0},
+  legSwingB:{$:'legSwingA',nt:145,ns:150,nfo:60},
+  legSideA:{...FRONT,na:5,nf:0,fa:175,ff:180,nt:35,ns:35,nfo:-55,ft:90,fs:90,ffo:180},
+  legSideB:{$:'legSideA',nt:112,ns:112,nfo:22},
+  quadA:{t:-18,tc:-12,hd:40,na:90,nf:90,fa:91,ff:89,nha:0,fha:0,nt:90,ns:180,nfo:180,ft:92,fs:180,ffo:180},
+  quadB:{$:'quadA',tc:12,hd:-35},
+  wristQuad:{$:'quadA',tc:0,hd:20,nha:180,fha:180},
+  forearm:{$:'stand',na:-2,nf:-2,nha:-90,fa:15,ff:-20,fha:-20},
+  wristCircA:{$:'stand',na:-2,nf:-2,nha:-45,fa:2,ff:2,fha:30},
+  wristCircB:{$:'wristCircA',nha:45,fha:-30},
+  wristCurlA:{$:'stand',na:92,nf:0,nha:25,fa:88,ff:90,props:[{db:'ntip'}]},
+  wristCurlB:{$:'wristCurlA',nha:-50},
+  wristBandA:{$:'stand',na:92,nf:0,nha:25,fa:88,ff:90,props:[{band:['ntip','ntoe']}]},
+  wristBandB:{$:'wristBandA',nha:-50},
+  fistA:{$:'stand',na:-2,nf:-2,nha:-2,fa:2,ff:2,fha:2},
+  fistB:{$:'fistA',nha:-28,fha:-22},
+  chestWall:{t:-84,hd:-4,na:180,nf:182,nha:182,fa:80,ff:90,nt:80,ns:92,nfo:0,ft:98,fs:90,ffo:0,props:[{wall:'ntip',side:-1}]},
+  chestBack:{t:-96,hd:-12,na:125,nf:132,nha:132,fa:127,ff:130,fha:130,nt:91,ns:90,ft:89,fs:90,nfo:0,ffo:0},
+  rowBandA:{t:-88,na:-2,nf:0,fa:2,ff:0,nt:84,ns:96,ft:96,fs:96,nfo:0,ffo:0,props:[{band:['nhand',['neck',112,2]]}]},
+  rowBandB:{$:'rowBandA',na:155,nf:5,nha:5,fa:150,ff:8},
+  rowDbA:{t:-28,hd:15,na:90,nf:90,fa:92,ff:90,nt:96,ns:84,nfo:0,ft:98,fs:86,ffo:0,props:[{db:'nhand'}]},
+  rowDbB:{$:'rowDbA',na:205,nf:95,fa:200,ff:95},
+  pullA:{...FRONT,na:-10,nf:-10,nha:-10,fa:190,ff:190,fha:190,nt:92,ns:90,ft:88,fs:90,ls:{na:.35,nf:.35,fa:.35,ff:.35},props:[{band:['nhand','fhand']}]},
+  pullB:{$:'pullA',na:0,nf:0,nha:0,fa:180,ff:180,fha:180,ls:{}},
+  yA:{...FRONT,na:85,nf:88,fa:95,ff:92,nt:92,ns:90,ft:88,fs:90},
+  yB:{$:'yA',na:-58,nf:-60,nha:-60,fa:-122,ff:-120,fha:-120},
+  calfB:{$:'stand',nfo:55,ffo:55},
+  kneeWall:{t:-82,hd:-4,na:80,nf:-70,nha:-70,fa:76,ff:-72,nt:60,ns:105,nfo:0,ft:115,fs:110,ffo:5,props:[{wall:'nknee',side:1}]},
+  figure4:{t:180,hd:28,na:-25,nf:-10,fa:-22,ff:-8,ft:-75,fs:-5,ffo:-95,nt:-40,ns:-131,nfo:-131,ls:{nt:.7,ns:.5,nfo:.5}},
+  balance:{t:-90,...HIPS_HANDS,nt:-5,ns:90,nfo:0,ft:90,fs:90,ffo:0},
+  supermanA:{t:-4,hd:-5,na:-6,nf:-6,nha:-6,fa:-4,ff:-4,fha:-4,nt:182,ns:182,nfo:182,ft:181,fs:181,ffo:181},
+  supermanB:{t:-14,hd:-10,na:-20,nf:-20,nha:-20,fa:-18,ff:-18,fha:-18,nt:190,ns:194,nfo:200,ft:188,fs:192,ffo:198}
+};
+
+const SWAP=[['na','fa'],['nf','ff'],['nt','ft'],['ns','fs'],['nfo','ffo'],['nha','fha']];
+const ANG=['t','na','nf','fa','ff','nt','ns','ft','fs','nfo','ffo','nha','fha'];
+function mirrorPose(p){
+  const q={...p,ls:{...(p.ls||{})}};
+  for(const [a,b] of SWAP){const t=q[a];q[a]=q[b];q[b]=t;const l=q.ls[a];q.ls[a]=q.ls[b];q.ls[b]=l;}
+  for(const k of ANG) if(q[k]!=null) q[k]=180-q[k];
+  q.hd=-(q.hd||0); q.tc=-(q.tc||0);
+  return q;
+}
+function resolveRaw(q){
+  if(typeof q==='string') q={$:q};
+  const base=q.$?resolveRaw(POSES[q.$]):{};
+  const r={...base,...q}; delete r.$;
+  return r;
+}
+function fk(raw){
+  let p={...BASE,...raw};
+  if(p.mirror) p=mirrorPose(p);
+  const s=p.ls||{}, L=(k,b)=>b*(s[k]??1), J={};
+  J.hip=[0,0];
+  J.neck=add(J.hip,dir(p.t,LEN.torso));
+  J.head=add(J.neck,dir(p.t+p.hd,LEN.neck));
+  const pr=p.t+90;
+  J.nsh=add(J.neck,dir(pr,p.sw)); J.fsh=add(J.neck,dir(pr,-p.sw));
+  J.nhp=add(J.hip,dir(pr,p.hw)); J.fhp=add(J.hip,dir(pr,-p.hw));
+  J.nelb=add(J.nsh,dir(p.na,L('na',LEN.ua))); J.nhand=add(J.nelb,dir(p.nf,L('nf',LEN.fa))); J.ntip=add(J.nhand,dir(p.nha??p.nf,L('nha',LEN.hand)));
+  J.felb=add(J.fsh,dir(p.fa,L('fa',LEN.ua))); J.fhand=add(J.felb,dir(p.ff,L('ff',LEN.fa))); J.ftip=add(J.fhand,dir(p.fha??p.ff,L('fha',LEN.hand)));
+  J.nknee=add(J.nhp,dir(p.nt,L('nt',LEN.th))); J.nank=add(J.nknee,dir(p.ns,L('ns',LEN.sh)));
+  J.ntoe=add(J.nank,dir(p.nfo??(p.ns-90),L('nfo',LEN.foot)));
+  J.fknee=add(J.fhp,dir(p.ft,L('ft',LEN.th))); J.fank=add(J.fknee,dir(p.fs,L('fs',LEN.sh)));
+  J.ftoe=add(J.fank,dir(p.ffo??(p.front?p.fs+90:p.fs-90),L('ffo',LEN.foot)));
+  J.chest=add(add(J.hip,dir(p.t,LEN.torso*.75)),dir(pr,7));
+  for(const pp of (p.props||[])){
+    if(pp.wall){const a=J[pp.wall];J.wall=[a[0]+(pp.side||1)*5,a[1]];}
+    if(pp.band&&Array.isArray(pp.band[1])){const [j,dx,dy]=pp.band[1];J.anc=add(J[j],[dx,dy]);}
+  }
+  return {J,p};
+}
+function focusPts(J,list){
+  return (list||[]).map(f=>{
+    if(f.includes('~')){const [a,b]=f.split('~');return [(J[a][0]+J[b][0])/2,(J[a][1]+J[b][1])/2];}
+    return J[f];
+  }).filter(Boolean);
+}
+const pt=a=>a[0].toFixed(1)+','+a[1].toFixed(1);
+const pl=(c,...a)=>`<polyline class="${c}" points="${a.map(pt).join(' ')}"/>`;
+function frameSVG(J,p){
+  const farC=p.front?'lm':'lm far';
+  let o='';
+  for(const pp of (p.props||[])){
+    if(pp.wall){const x=J.wall[0].toFixed(1);o+=`<line class="wall" x1="${x}" y1="${G+2}" x2="${x}" y2="22"/>`;}
+    if(pp.rope){
+      const a=J.nhand, b=J.fhand, fx=(J.ntoe[0]+J.ftoe[0])/2, gy=G+2;
+      o+=`<path class="rope" d="M${pt(a)} C${pt([a[0]+34,a[1]+26])} ${pt([fx+32,gy])} ${pt([fx,gy])} C${pt([fx-32,gy])} ${pt([b[0]-34,b[1]+26])} ${pt(b)}"/>`;
+    }
+  }
+  o+=pl(farC,J.fsh,J.felb,J.fhand)+pl(farC+' hn',J.fhand,J.ftip)+pl(farC,J.fhp,J.fknee,J.fank,J.ftoe);
+  if(p.tc){
+    const m=[(J.hip[0]+J.neck[0])/2,(J.hip[1]+J.neck[1])/2], c=add(m,dir(p.t+90,2*p.tc));
+    o+=`<path class="lm" d="M${pt(J.hip)} Q${pt(c)} ${pt(J.neck)}"/>`;
+  } else o+=pl('lm',J.hip,J.neck);
+  if(p.sw) o+=pl('lm',J.nsh,J.fsh);
+  if(p.hw) o+=pl('lm',J.nhp,J.fhp);
+  o+=`<circle class="hd" cx="${J.head[0].toFixed(1)}" cy="${J.head[1].toFixed(1)}" r="${LEN.head}"/>`;
+  o+=pl('lm',J.nhp,J.nknee,J.nank,J.ntoe)+pl('lm',J.nsh,J.nelb,J.nhand)+pl('lm hn',J.nhand,J.ntip);
+  for(const pp of (p.props||[])) if(pp.band){
+    const anc=Array.isArray(pp.band[1]), a=J[pp.band[0]], b=anc?J.anc:J[pp.band[1]];
+    const m=[(a[0]+b[0])/2,(a[1]+b[1])/2+(pp.band[1]==='fhand'?14:5)];
+    o+=`<path class="band" d="M${pt(a)} Q${pt(m)} ${pt(b)}"/>`;
+    if(anc) o+=`<rect class="anc" x="${(b[0]-2).toFixed(1)}" y="${(b[1]-7).toFixed(1)}" width="5" height="${(G+2-b[1]+7).toFixed(1)}" rx="2"/>`;
+  }
+  for(const pp of (p.props||[])) if(pp.db){
+    const c=J[pp.db], x=c[0], y=c[1];
+    o+=`<g class="db"><rect x="${(x-9).toFixed(1)}" y="${(y-1.6).toFixed(1)}" width="18" height="3.2" rx="1.6"/><rect x="${(x-12).toFixed(1)}" y="${(y-6.5).toFixed(1)}" width="5" height="13" rx="1.6"/><rect x="${(x+7).toFixed(1)}" y="${(y-6.5).toFixed(1)}" width="5" height="13" rx="1.6"/></g>`;
+  }
+  return o;
+}
+const _sk={};
+function sketch(ex,mode){
+  mode=mode||'anim';
+  const key=ex.id+'|'+mode;
+  if(_sk[key]) return _sk[key];
+  const frames=ex.pose.map(q=>{
+    const {J,p}=fk(resolveRaw(q));
+    let maxY=-1e9;
+    for(const k in J){const y=J[k][1]+(k==='head'?LEN.head:0); if(k!=='wall'&&k!=='anc'&&k!=='chest'&&y>maxY) maxY=y;}
+    const dy=G-maxY-(p.lift||0), dx=p.dx||0;
+    for(const k in J) J[k]=[J[k][0]+dx,J[k][1]+dy];
+    return {J,p};
+  });
+  let minX=1e9,maxX=-1e9,minY=1e9;
+  frames.forEach(({J})=>{for(const k in J){if(k==='chest')continue;const r=k==='head'?LEN.head:3;minX=Math.min(minX,J[k][0]-r);maxX=Math.max(maxX,J[k][0]+r);minY=Math.min(minY,J[k][1]-r);}});
+  const ox=VW/2-(minX+maxX)/2;
+  frames.forEach(({J})=>{for(const k in J) J[k][0]+=ox;});
+  const sc=Math.min(1,(VW-24)/(maxX-minX),(G-10)/(G-minY));
+  const n=frames.length;
+  const fpts=focusPts(frames[0].J,ex.focus);
+  let inner='';
+  fpts.forEach(f=>{inner+=`<circle class="fc" cx="${f[0].toFixed(1)}" cy="${f[1].toFixed(1)}" r="15"/><circle class="fcr" cx="${f[0].toFixed(1)}" cy="${f[1].toFixed(1)}" r="15"/>`;});
+  if(mode==='thumb'||n===1){
+    if(n>1) inner+=`<g class="ghost">${frameSVG(frames[1].J,frames[1].p)}</g>`;
+    inner+=`<g>${frameSVG(frames[0].J,frames[0].p)}</g>`;
+  } else {
+    inner+='<g class="frames">'+frames.map((f,i)=>`<g class="fr"${i?' style="opacity:0"':''}>${frameSVG(f.J,f.p)}</g>`).join('')+'</g>';
+  }
+  const lo=Math.max(8,VW/2-(VW/2-(minX+ox))*sc-12), hi=Math.min(VW-8,VW/2+((maxX+ox)-VW/2)*sc+12);
+  const ground=ex.mat
+    ?`<rect class="mat" x="${lo.toFixed(1)}" y="${G+3}" width="${(hi-lo).toFixed(1)}" height="5" rx="2.5"/>`
+    :`<line class="gr" x1="14" y1="${G+4}" x2="${VW-14}" y2="${G+4}"/>`;
+  const wrapT=sc<1?`<g transform="translate(${VW/2} ${G}) scale(${sc.toFixed(3)}) translate(${-VW/2} ${-G})">`:'<g>';
+  const svg=`<svg class="fig${mode!=='thumb'&&n>1?' anim':''}" viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Skizze: ${ex.n.replace(/"/g,'')}">${ground}${wrapT}${inner}</g></svg>`;
+  _sk[key]=svg;
+  return svg;
+}
+
+/* ===== Katalog ===== */
+const CATS=[
+  {id:'warm',n:'Aufwärmen'},
+  {id:'stance',n:'Stance & Footwork'},
+  {id:'shadow',n:'Shadowboxing'},
+  {id:'clinch',n:'Clinch'},
+  {id:'hips',n:'Hüfte & Beine'},
+  {id:'upper',n:'Handgelenke & Brust'},
+  {id:'strength',n:'Kraft & Core'}
+];
+const CATN=Object.fromEntries(CATS.map(c=>[c.id,c.n]));
+const EQ={seil:'Seil',band:'Band',hanteln:'Hanteln'};
+
+const EXL=[
+ // Aufwärmen
+ {id:'seil',c:'warm',n:'Seilspringen',sec:60,eq:'seil',alt:'seil_frei',pose:['ropeA','ropeB'],
+  cues:['Kleine, flache Sprünge auf den Fußballen','Seil aus den Handgelenken drehen, Ellbogen nah am Körper','Locker in Knien und Schultern bleiben'],
+  err:'Zu hoch springen und auf den Fersen landen.',note:'Anfangs in Intervallen: springen, solange es sauber geht, kurz durchatmen, weiter. Auf Matte oder Holzboden, nicht auf Beton. Umfang langsam steigern, sonst reizt du Schienbein und Waden.',yt:'jump rope basics for boxing beginners'},
+ {id:'seil_frei',c:'warm',n:'Seilspringen ohne Seil',sec:60,pose:['ghostA','ghostB'],
+  cues:['Leicht auf den Ballen hüpfen, als hättest du ein Seil','Handgelenke kreisen mit','Gleichmäßiger Rhythmus, ruhig atmen'],
+  err:'Mit durchgestreckten Knien landen.',yt:'shadow jump rope no rope workout'},
+ {id:'hampelmann',c:'warm',n:'Hampelmann',sec:45,pose:['jackA','jackB'],
+  cues:['Weich auf den Ballen landen','Arme ganz nach oben, Beine etwas weiter als schulterbreit','Gleichmäßiger Takt statt Vollgas'],
+  err:'Hart auf den Fersen landen.',yt:'jumping jacks proper form'},
+ {id:'armkreisen',c:'warm',n:'Armkreisen',sec:30,pose:['armsSide','armsUp'],
+  cues:['Mit kleinen Kreisen starten, dann größer werden','Nach der Hälfte die Richtung wechseln','Schultern bleiben unten'],
+  err:'Hektisch schwingen statt kontrolliert kreisen.',yt:'arm circles warm up'},
+
+ // Stance & Footwork
+ {id:'stance',c:'stance',n:'Kampfstellung halten',sec:45,pose:['stance'],
+  cues:['Füße etwas weiter als schulterbreit und versetzt, Hüfte zeigt eher nach vorn als beim Boxen','Gewicht etwa 50/50, hinterer Fuß auf dem Ballen','Hände hoch, Daumen etwa auf Augenbrauenhöhe, Ellbogen nah am Körper, Kinn leicht runter'],
+  err:'Füße auf einer Linie wie auf einem Seil. Dann kippst du bei jedem Treffer.',yt:'muay thai stance tutorial beginner'},
+ {id:'step_vz',c:'stance',n:'Schritte vor & zurück',sec:60,pose:['stance','stepB'],
+  cues:['Vorwärts: vorderer Fuß zuerst, hinterer zieht nach','Rückwärts: hinterer Fuß zuerst','Kleine Schritte, danach sofort wieder in die Kampfstellung'],
+  err:'Füße zusammenziehen oder kreuzen.',yt:'muay thai footwork forward backward step'},
+ {id:'step_seit',c:'stance',n:'Seitschritte',sec:60,pose:['stanceFront','stanceFrontB'],
+  cues:['Nach links: linker Fuß zuerst. Nach rechts: rechter Fuß zuerst','Abstand der Füße bleibt gleich','Deckung oben, Blick nach vorn'],
+  err:'Füße kreuzen. Dann stehst du kurz ohne Balance.',yt:'muay thai lateral footwork drill'},
+ {id:'pivot',c:'stance',n:'Pivot (Drehschritt)',sec:45,pose:['stance','pivotB'],focus:['ntoe'],
+  cues:['Auf dem Ballen des vorderen Fußes drehen','Hinterer Fuß schwingt in einem Bogen mit','Hände oben, Kopf ruhig'],
+  err:'Auf der Ferse drehen. Kostet Balance und belastet das Knie.',yt:'muay thai pivot footwork'},
+
+ // Shadowboxing
+ {id:'sb_frei',c:'shadow',n:'Shadowboxing frei',sec:180,pose:['stance','jab'],
+  cues:['Nach jedem Schlag die Hand sofort zurück in die Deckung','Zwischen den Techniken bewegen, nicht auf der Stelle stehen','Ausatmen bei jedem Schlag'],
+  err:'Die Hände fallen nach dem Schlag.',note:'Vor dem Spiegel oder kurz filmen: Form vor Tempo.',yt:'muay thai shadow boxing for beginners'},
+ {id:'sb_jabcross',c:'shadow',n:'Jab–Cross',sec:120,pose:['jab','cross'],
+  cues:['Jab: gerade raus, Faust dreht ein, andere Hand bleibt oben in der Deckung','Cross: hinterer Fuß dreht, Hüfte schiebt den Schlag','Handgelenk beim Treffen gerade in Linie mit dem Unterarm'],
+  err:'Nur mit dem Arm schlagen, die Hüfte bleibt stehen.',note:'Ellbogen nicht durchschnappen lassen. Locker statt hart.',yt:'jab cross technique muay thai'},
+ {id:'sb_teep',c:'shadow',n:'Teep (Frontkick)',sec:90,pose:['teepChamber','teep'],
+  cues:['Knie zuerst hoch, Zehen anziehen, dann mit dem Fußballen kurz und scharf stoßen','Hüfte schiebt nach vorn, Kopf bleibt ruhig über dem Standbein','Bein schnell zurück und sofort in die Kampfstellung, hintere Hand bleibt oben'],
+  err:'Langsam schieben statt stoßen oder sich weit nach hinten lehnen. Beides kostet Balance.',note:'Abwechselnd vorderes und hinteres Bein.',yt:'muay thai teep technique'},
+ {id:'sb_round',c:'shadow',n:'Roundhouse (langsam)',sec:45,sides:true,pose:['stance','roundhouse'],
+  cues:['Mit dem Schienbein treffen, zwischen Knie und Knöchel, nicht mit dem Fuß','Auf den Ballen des Standbeins, die Ferse dreht Richtung Ziel','Hüfte ganz durchdrehen, Arm der Kickseite schwingt nach hinten, andere Hand schützt das Gesicht'],
+  err:'Flach auf dem Standbein bleiben. Ohne Drehung fehlt die Kraft und das Knie leidet.',note:'Nach dem Kick sofort zurück in die Kampfstellung, nicht stehen bleiben.',yt:'muay thai roundhouse kick step by step'},
+ {id:'sb_check',c:'shadow',n:'Check (Low-Kick-Block)',sec:60,pose:['stance','check'],
+  cues:['Bein etwa auf Kniehöhe heben, Schienbein leicht nach außen drehen','Mit dem oberen Schienbein direkt unter dem Knie blocken','Deckung oben, nicht nach hinten lehnen, schnell zurück in die Kampfstellung'],
+  err:'Zu spät heben oder dabei die Hände fallen lassen.',yt:'how to check a low kick muay thai'},
+ {id:'sb_kombo',c:'shadow',n:'Kombo: Jab–Cross–Low Kick',sec:120,pose:['jab','cross','lowkick'],
+  cues:['Langsam und sauber, Tempo kommt später','Nach dem Kick zurück in die Kampfstellung, Deckung zuerst','Zwischen den Kombos einen Schritt bewegen'],
+  err:'Kombos ohne Deckung durchrattern.',yt:'jab cross low kick combo muay thai'},
+
+ // Clinch
+ {id:'cl_haltung',c:'clinch',n:'Clinch-Griff halten',sec:40,pose:['clinch'],focus:['nelb'],
+  cues:['Hände am gedachten Hinterkopf, eine Handfläche auf dem anderen Handrücken','Ellbogen eng zusammen, Unterarme liegen auf den Schlüsselbeinen des Gegners','Aufrecht bleiben, Hüfte nah ran, Kopf zur Seite, Zug nach unten'],
+  err:'Finger verschränken. Im Partnertraining riskierst du damit gebrochene Finger.',yt:'muay thai plum clinch grip'},
+ {id:'cl_pummel',c:'clinch',n:'Pummeling (Schwimmbewegung)',sec:60,pose:['pummelA','pummelB'],
+  cues:['Einen Arm innen nach oben schieben, wie durch eine Lücke','Abwechselnd, ruhig und rhythmisch','Ellbogen eng, Stand stabil'],
+  err:'Arme weit außen statt nah am Körper.',yt:'muay thai clinch pummeling drill'},
+ {id:'cl_knie',c:'clinch',n:'Kniestöße im Clinch',sec:45,pose:['clinch','knee'],
+  cues:['Hüfte nach vorn schieben, nicht nur das Knie heben','Auf dem Ballen des Standbeins hochkommen, aufrecht bleiben','Abwechselnd links und rechts, die Hände ziehen den gedachten Kopf runter'],
+  err:'Oberkörper fällt nach vorn, der Rücken wird rund.',yt:'muay thai clinch knee technique'},
+ {id:'cl_nacken',c:'clinch',n:'Nacken-Isometrie',sec:60,pose:['neck'],focus:['neck'],
+  cues:['Hand gegen die Stirn, Kopf drückt dagegen, nichts bewegt sich','Je 10 Sekunden: vorn, hinten, links, rechts','Etwa halbe Kraft, ruhig weiteratmen'],
+  err:'Ruckartig drücken oder die Luft anhalten.',yt:'neck isometric exercises'},
+
+ // Hüfte & Beine
+ {id:'h_pendel',c:'hips',n:'Beinpendel vor & zurück',sec:30,sides:true,pose:['legSwingA','legSwingB'],
+  cues:['Mit einer Hand an der Wand festhalten, Oberkörper bleibt ruhig','Locker schwingen, Höhe langsam steigern','Standbein leicht gebeugt'],
+  err:'Mit Schwung über den Punkt hinaus, an dem es zieht.',yt:'leg swings dynamic warm up'},
+ {id:'h_pendel_seit',c:'hips',n:'Beinpendel seitlich',sec:30,sides:true,pose:['legSideA','legSideB'],
+  cues:['Bein vor dem Körper hin und her schwingen','Hüfte zeigt nach vorn und dreht nicht mit','Klein anfangen, dann größer'],
+  err:'Der Oberkörper kippt zur Seite mit.',yt:'lateral leg swings hip mobility'},
+ {id:'h_cossack',c:'hips',n:'Cossack Squats',sec:60,pose:['cossackA','cossackB'],focus:['fhp~fknee'],
+  cues:['Breiter Stand, Gewicht auf ein Bein verlagern und tief sitzen','Gestrecktes Bein: Ferse am Boden, Zehen zeigen nach oben','Abwechselnd die Seite, nur so tief wie kontrolliert'],
+  err:'Die Ferse des gebeugten Beins hebt ab oder das Knie fällt nach innen.',yt:'cossack squat for beginners'},
+ {id:'h_hocke',c:'hips',n:'Tiefe Hocke halten',sec:60,pose:['deepSquat'],focus:['hip'],
+  cues:['Fersen am Boden, Füße leicht nach außen','Ellbogen drücken die Knie sanft nach außen','Brust aufrichten, ruhig atmen'],
+  err:'Die Fersen heben ab. Dann Füße breiter stellen oder ein Buch unter die Fersen legen.',yt:'deep squat hold mobility'},
+ {id:'h_hueftbeuger',c:'hips',n:'Hüftbeuger-Dehnung kniend',sec:45,sides:true,mat:true,pose:['hipFlexor'],focus:['nhp'],
+  cues:['Hinteres Knie auf der Matte, vorderes Knie über dem Fuß','Po anspannen und Becken leicht nach hinten kippen','Arm der hinteren Seite nach oben strecken'],
+  err:'Ins Hohlkreuz fallen. Dann dehnt der Rücken, nicht die Hüfte.',note:'Spüren solltest du es vorn an der Hüfte des hinteren Beins.',yt:'half kneeling hip flexor stretch proper form'},
+ {id:'h_taube',c:'hips',n:'Taube',sec:45,sides:true,mat:true,pose:['pigeon'],focus:['nhp'],
+  cues:['Vorderes Bein angewinkelt vor dem Körper, hinteres gestreckt nach hinten','Hüfte gerade nach vorn ausrichten','Auf die Hände stützen und das Gewicht langsam absenken'],
+  err:'Die Hüfte kippt zur Seite weg.',note:'Fortgeschrittene Variante. Sie belastet Knie und unteren Rücken stärker. Zieht es im Knie: zur Figur-4-Dehnung wechseln.',yt:'pigeon pose beginner modification'},
+ {id:'h_figur4',c:'hips',n:'Figur-4-Dehnung liegend',sec:45,sides:true,mat:true,pose:['figure4'],focus:['nhp'],
+  cues:['Rückenlage, einen Knöchel auf das andere Knie legen','Hände hinter den Oberschenkel des unteren Beins, Bein sanft zur Brust ziehen','Oberes Knie locker nach außen sinken lassen, Kopf bleibt am Boden'],
+  err:'Am Knie oder Schienbein ziehen statt am Oberschenkel.',note:'Sanfte Variante der Taube mit weniger Druck aufs Knie. Spüren solltest du es im Po.',yt:'supine figure 4 stretch'},
+ {id:'h_kniewand',c:'hips',n:'Knie zur Wand',sec:30,sides:true,pose:['kneeWall'],focus:['nank'],
+  cues:['Schrittstellung, vorderer Fuß eine Handbreit vor der Wand','Knie Richtung Wand schieben, die Ferse bleibt am Boden','Knie zeigt über die mittleren Zehen, das Fußgewölbe knickt nicht ein'],
+  err:'Die Ferse hebt ab, damit das Knie die Wand erreicht.',note:'Für das Sprunggelenk. Locker vor und zurück wippen. Wird es leicht: Fuß etwas weiter weg von der Wand.',yt:'knee to wall ankle mobility drill'},
+ {id:'h_schmetterling',c:'hips',n:'Schmetterling',sec:60,mat:true,pose:['butterfly'],focus:['nhp~nknee','fhp~fknee'],
+  cues:['Fußsohlen zusammen, Fersen Richtung Körper','Rücken lang, die Hände halten die Füße','Knie sinken lassen, nicht runterdrücken'],
+  err:'Mit rundem Rücken nach vorn ziehen.',yt:'butterfly stretch proper form'},
+ {id:'h_hamstring',c:'hips',n:'Hamstring-Dehnung sitzend',sec:60,mat:true,pose:['hamstring'],focus:['nhp~nknee'],
+  cues:['Beine gestreckt, Zehen zeigen nach oben','Aus der Hüfte nach vorn kippen, Rücken bleibt lang','Hände zu den Schienbeinen, die Füße müssen nicht sein'],
+  err:'Rundrücken, um weiter zu kommen.',yt:'seated hamstring stretch proper form'},
+
+ // Handgelenke & Brust
+ {id:'u_kreisen',c:'upper',n:'Handgelenk-Kreisen',sec:45,pose:['wristCircA','wristCircB'],focus:['nhand'],
+  cues:['Arme nach vorn, Fäuste locker','Langsam kreisen, nach der Hälfte andere Richtung','So groß wie schmerzfrei möglich'],
+  err:'Schnell und ruckartig drehen.',yt:'wrist mobility warm up'},
+ {id:'u_faust',c:'upper',n:'Faust ballen & spreizen',sec:45,pose:['fistA','fistB'],focus:['nhand'],
+  cues:['Arme nach vorn, Faust fest ballen','Dann die Finger so weit wie möglich spreizen','Zügig im Wechsel, bis die Unterarme warm sind'],
+  err:'Nur halb öffnen und schließen.',yt:'fist open close hand exercise'},
+ {id:'u_unterarm',c:'upper',n:'Unterarm-Dehnung',sec:30,sides:true,pose:['forearm'],focus:['nelb~nhand'],
+  cues:['Arm gestreckt nach vorn, Handfläche zeigt nach vorn','Mit der anderen Hand die Finger sanft zurückziehen','Nach der Hälfte: Handrücken nach vorn, Finger nach unten ziehen'],
+  err:'Den Ellbogen beugen. Dann dehnt fast nichts.',yt:'forearm flexor extensor stretch'},
+ {id:'u_vierf',c:'upper',n:'Handgelenk-Dehnung im Vierfüßler',sec:45,mat:true,pose:['wristQuad'],focus:['nhand'],
+  cues:['Hände unter den Schultern, Finger zeigen zu den Knien','Ellbogen gestreckt, Gewicht langsam nach hinten verlagern','Nur ein Ziehen, kein Schmerz'],
+  err:'Zu viel Gewicht drauf. Sticht es im Handgelenk: abbrechen.',note:'Mit wenig Gewicht anfangen, die Knie dafür weiter nach vorn setzen.',yt:'wrist stretch quadruped fingers back'},
+ {id:'u_curl_h',c:'upper',n:'Handgelenk-Curls (Hantel)',sec:45,eq:'hanteln',alt:'u_curl_b',pose:['wristCurlA','wristCurlB'],focus:['nhand'],
+  cues:['Ellbogen am Körper, Unterarm waagerecht, Handfläche oben','Nur das Handgelenk bewegt sich, langsam hoch und runter','Leichtes Gewicht. Nach der Hälfte Handrücken nach oben'],
+  err:'Zu schwer und mit Schwung.',yt:'wrist curls reverse wrist curls dumbbell'},
+ {id:'u_curl_b',c:'upper',n:'Handgelenk-Curls (Band)',sec:45,eq:'band',alt:'u_faust',pose:['wristBandA','wristBandB'],focus:['nhand'],
+  cues:['Auf das Band stellen, Ellbogen am Körper','Nur das Handgelenk bewegt sich, langsam','Nach der Hälfte Handrücken nach oben'],
+  err:'Mit dem ganzen Arm ziehen.',yt:'resistance band wrist curls'},
+ {id:'u_katzekuh',c:'upper',n:'Katze-Kuh',sec:60,mat:true,pose:['quadA','quadB'],
+  cues:['Hände unter den Schultern, Knie unter der Hüfte','Ausatmen: Rücken rund, Kinn zur Brust','Einatmen: Brust nach vorn, Blick leicht hoch'],
+  err:'Nur den unteren Rücken bewegen.',yt:'cat cow stretch proper form'},
+ {id:'u_brustwand',c:'upper',n:'Brustdehnung an der Wand',sec:30,sides:true,pose:['chestWall'],focus:['chest'],
+  cues:['Arm auf Schulterhöhe an die Wand, Ellbogen gestreckt','Mit dem Körper langsam von der Wand wegdrehen','Schulter bleibt unten'],
+  err:'Die Schulter zieht nach vorn oben.',yt:'wall chest stretch'},
+ {id:'u_brusthinten',c:'upper',n:'Brustöffner im Stand',sec:45,pose:['chestBack'],focus:['chest'],
+  cues:['Hände hinter dem Rücken verschränken','Schulterblätter zusammen, Arme leicht anheben','Brust raus, Kinn bleibt neutral'],
+  err:'Ins Hohlkreuz ausweichen.',yt:'standing chest opener stretch'},
+ {id:'u_pullapart',c:'upper',n:'Band Pull-Aparts',sec:45,eq:'band',alt:'u_yraise',pose:['pullA','pullB'],
+  cues:['Band auf Schulterhöhe, Arme gestreckt','Auseinanderziehen, bis das Band die Brust berührt','Schulterblätter zusammen, langsam zurück'],
+  err:'Mit Schwung und hochgezogenen Schultern.',yt:'band pull apart form'},
+ {id:'u_yraise',c:'upper',n:'Y-Heben',sec:45,pose:['yA','yB'],
+  cues:['Arme in Y-Form schräg nach oben heben','Daumen zeigen nach hinten, Schulterblätter ziehen nach unten','Oben kurz halten, langsam senken'],
+  err:'Die Schultern zu den Ohren ziehen.',yt:'standing Y raise posture exercise'},
+
+ // Kraft & Core
+ {id:'k_liegestuetz',c:'strength',n:'Liegestütze',sec:40,mat:true,pose:['pushUp','pushDown'],
+  cues:['Körper eine Linie von Kopf bis Ferse','Ellbogen etwa 45° vom Körper, nicht seitlich raus','Brust kontrolliert Richtung Boden, kraftvoll hoch'],
+  err:'Die Hüfte hängt durch.',note:'Zu schwer: auf den Knien. Zieht es im Handgelenk: auf die Fäuste.',yt:'push up proper form beginner'},
+ {id:'k_goblet',c:'strength',n:'Goblet Squats',sec:45,eq:'hanteln',alt:'k_squat',pose:['gobletA','gobletB'],
+  cues:['Hantel vor der Brust, Ellbogen zeigen nach unten','Hüfte nach hinten-unten, Knie folgen den Zehen','Fersen bleiben am Boden'],
+  err:'Die Knie fallen nach innen.',yt:'goblet squat form'},
+ {id:'k_squat',c:'strength',n:'Kniebeugen',sec:45,pose:['stand','squatB'],
+  cues:['Füße schulterbreit, Zehen leicht nach außen','Hüfte nach hinten-unten, Brust bleibt oben','Knie folgen den Zehen, Fersen am Boden'],
+  err:'Knie fallen nach innen oder die Fersen heben ab.',yt:'bodyweight squat form'},
+ {id:'k_lunge',c:'strength',n:'Ausfallschritte rückwärts',sec:45,pose:['stand','lungeB'],
+  cues:['Großer Schritt nach hinten, hinteres Knie Richtung Boden','Vorderes Knie bleibt über dem Fuß','Oberkörper aufrecht, Beine abwechseln'],
+  err:'Das vordere Knie knickt nach innen.',yt:'reverse lunge form'},
+ {id:'k_bridge',c:'strength',n:'Glute Bridge',sec:45,mat:true,pose:['bridgeA','bridgeB'],focus:['hip'],
+  cues:['Füße hüftbreit, nah am Po','Po anspannen und die Hüfte hochdrücken','Oben eine Sekunde halten, Rippen unten lassen'],
+  err:'Aus dem Hohlkreuz drücken statt aus dem Po.',yt:'glute bridge proper form'},
+ {id:'k_plank',c:'strength',n:'Unterarmstütz',sec:40,mat:true,pose:['plank'],
+  cues:['Ellbogen unter den Schultern','Po und Bauch anspannen, Körper eine Linie','Ruhig weiteratmen'],
+  err:'Die Hüfte hängt durch oder ragt hoch.',yt:'plank proper form'},
+ {id:'k_mountain',c:'strength',n:'Mountain Climbers',sec:30,mat:true,pose:['mtnA','mtnB'],
+  cues:['Hände unter den Schultern, Körper gerade','Knie abwechselnd zur Brust ziehen','Tempo nur so hoch, wie die Form hält'],
+  err:'Der Po ragt nach oben.',yt:'mountain climbers proper form'},
+ {id:'k_burpee',c:'strength',n:'Burpees',sec:40,mat:true,pose:['jumpUp','pushUp'],
+  cues:['Hände auf den Boden, Beine nach hinten in den Stütz','Beine zurück zu den Händen, dann hochspringen','Ruhiges Tempo, saubere Landung'],
+  err:'Die Hüfte hängt im Stütz durch.',yt:'burpee for beginners'},
+ {id:'k_deadbug',c:'strength',n:'Dead Bug',sec:40,mat:true,pose:['deadbugA','deadbugB'],
+  cues:['Rücken flach auf der Matte, Knie über der Hüfte','Gegengleich einen Arm und das andere Bein langsam strecken','Ausatmen beim Strecken, unterer Rücken bleibt am Boden'],
+  err:'Hohlkreuz, sobald das Bein runtergeht.',yt:'dead bug exercise proper form'},
+ {id:'k_seitstuetz',c:'strength',n:'Seitstütz',sec:25,sides:true,mat:true,pose:['sidePlank'],
+  cues:['Ellbogen unter der Schulter','Hüfte hoch, Körper eine Linie','Freier Arm nach oben oder in die Hüfte'],
+  err:'Die Hüfte sackt ab.',note:'Zu schwer: das untere Knie abstellen.',yt:'side plank proper form'},
+ {id:'k_rudern_h',c:'strength',n:'Rudern vorgebeugt (Hantel)',sec:45,eq:'hanteln',alt:'k_rudern_b',pose:['rowDbA','rowDbB'],
+  cues:['Hüfte nach hinten, Rücken gerade, Knie leicht gebeugt','Ellbogen nah am Körper nach hinten oben ziehen','Schulterblatt zusammen, langsam ablassen'],
+  err:'Rundrücken oder Schwung aus dem Oberkörper.',yt:'dumbbell bent over row form'},
+ {id:'k_rudern_b',c:'strength',n:'Rudern mit Band',sec:45,eq:'band',alt:'k_superman',pose:['rowBandA','rowBandB'],
+  cues:['Band auf Brusthöhe fest verankern','Ellbogen nah am Körper nach hinten ziehen','Schulterblätter zusammen, Brust raus'],
+  err:'Die Schultern ziehen hoch.',yt:'resistance band row form'},
+ {id:'k_superman',c:'strength',n:'Superman',sec:40,mat:true,pose:['supermanA','supermanB'],
+  cues:['Bauchlage, Arme nach vorn gestreckt','Arme, Brust und Beine leicht anheben','Zwei Sekunden halten, kontrolliert ablegen'],
+  err:'Den Kopf in den Nacken reißen.',yt:'superman exercise proper form'},
+ {id:'k_waden',c:'strength',n:'Wadenheben',sec:45,pose:['stand','calfB'],focus:['nknee~nank'],
+  cues:['Langsam auf die Zehenspitzen hoch','Oben kurz halten','Kontrolliert absenken, zur Balance an der Wand halten'],
+  err:'Hüpfen statt kontrolliert heben.',note:'Schützt Schienbein und Waden, wenn du mehr springst.',yt:'calf raises proper form'},
+ {id:'k_einbein',c:'strength',n:'Einbeinstand',sec:30,sides:true,pose:['balance'],
+  cues:['Knie auf Hüfthöhe, Standbein leicht gebeugt','Blick auf einen festen Punkt','Schwerer: Augen kurz schließen'],
+  err:'Die Hüfte kippt zur Seite.',yt:'single leg balance exercise'}
+];
+const EX=Object.fromEntries(EXL.map(e=>[e.id,e]));
+
+/* Sessions: [Übung, Sekunden (bei Seiten: pro Seite), Pause danach, Hinweis] */
+const ROUND=(lab)=>[['k_goblet',45,15,lab],['k_liegestuetz',40,15],['k_rudern_h',45,15],['k_lunge',45,15],['k_bridge',45,15],['k_mountain',30,15],['k_plank',40,15],['k_deadbug',40,45]];
+const SEIL='Intervalle: springen, kurz durchatmen, weiter';
+const SESSIONS=[
+ {id:'einstieg',n:'Einstieg',sub:'Kurz und leicht. Für Tage, an denen Anfangen reicht.',tags:['Footwork','Shadow','Mobility'],steps:[
+   ['seil',90,15,SEIL],['armkreisen',30,10],['h_pendel',20,10],['stance',45,10],['step_vz',60,15],['sb_frei',120,20,'Locker: nur Jab, Cross und Bewegung'],['h_hueftbeuger',45,10],['u_brustwand',30,0]]},
+ {id:'shadow',n:'Shadowboxing-Runden',sub:'Technik-Einheit aus dem Guide: drei Runden à drei Minuten.',tags:['Shadow','Kondition'],steps:[
+   ['seil',180,20,SEIL],['armkreisen',30,10],['u_kreisen',30,10],['h_pendel',30,10],['h_pendel_seit',30,15],
+   ['sb_frei',180,60,'Runde 1: nur Footwork und Kampfstellung'],
+   ['sb_jabcross',180,60,'Runde 2: Jab und Cross'],
+   ['sb_teep',90,20],['sb_check',60,20],['sb_round',45,30],
+   ['sb_kombo',180,60,'Runde 3: Kombos, Deckung zuerst'],
+   ['k_plank',40,15],['k_deadbug',40,15],['h_hueftbeuger',45,0]]},
+ {id:'footwork',n:'Stance & Footwork',sub:'Stand, Schritte, Pivot. Die Basis für alles andere.',tags:['Footwork','Balance'],steps:[
+   ['seil',120,15,SEIL],['hampelmann',45,15],['h_pendel',30,10],['h_kniewand',30,10],['stance',60,10],['step_vz',90,15],['step_seit',90,15],['pivot',60,15],
+   ['sb_frei',180,30,'Nur Footwork: Schritte, Pivot, Deckung oben'],['step_vz',60,15],['k_waden',45,10],['k_einbein',30,10],['h_hueftbeuger',45,0]]},
+ {id:'huefte',n:'Hüfte & Beine',sub:'Mobilität für Kicks, Stand und tiefe Hocke. Beim Dehnen: Ziehen ja, Schmerz nein.',tags:['Mobility','Dehnen'],steps:[
+   ['seil',90,15,SEIL],['hampelmann',45,10],['h_pendel',30,10],['h_pendel_seit',30,10],['h_kniewand',30,10],['h_cossack',60,15],['h_hocke',60,15],
+   ['h_hueftbeuger',60,10],['h_figur4',60,10],['h_schmetterling',90,10],['h_hamstring',60,10],['k_bridge',45,10],['k_einbein',30,10],['h_hocke',45,0,'Zum Abschluss nochmal tief sitzen']]},
+ {id:'kraft',n:'Kraft & Core',sub:'Drei Runden Ganzkörper. Die letzten Wiederholungen jeder Übung sollen schwer sein. Zu leicht: langsamer werden, 3 Sekunden runter.',tags:['Kraft','Core'],steps:[
+   ['seil',120,15,SEIL],['hampelmann',45,20],...ROUND('Runde 1 von 3'),...ROUND('Runde 2 von 3'),...ROUND('Runde 3 von 3').map((x,i,a)=>i===a.length-1?[x[0],x[1],15]:x),['k_waden',45,10],['h_hueftbeuger',45,0]]},
+ {id:'clinch',n:'Clinch & Nacken',sub:'Griff, Pummeling, Knie in drei Runden. Dazu Nacken, Rücken und Rumpf.',tags:['Clinch','Kraft'],steps:[
+   ['seil',120,15,SEIL],['hampelmann',45,10],['armkreisen',30,10],['stance',45,10],['cl_haltung',40,15],
+   ['cl_pummel',60,20,'Runde 1 von 3'],['cl_knie',45,20],['cl_pummel',60,20,'Runde 2 von 3'],['cl_knie',45,20],['cl_pummel',60,20,'Runde 3 von 3'],['cl_knie',45,30],
+   ['cl_nacken',60,15],['k_rudern_h',45,15],['k_plank',40,15],['k_seitstuetz',25,15],['k_einbein',30,10],['h_hueftbeuger',45,0]]},
+ {id:'prehab',n:'Handgelenke & Brust',sub:'Prehab für Hände und Handgelenke, dazu die Brust öffnen. Passt auch als Anhang an jede andere Session.',tags:['Prehab','Mobility'],steps:[
+   ['hampelmann',45,10],['armkreisen',45,10],['u_kreisen',45,10],['u_faust',30,10],['u_unterarm',30,10],['u_vierf',45,15],['u_curl_h',45,15],
+   ['u_katzekuh',60,10],['u_brustwand',30,10],['u_brusthinten',45,10],['u_pullapart',45,0]]}
+];
+</script>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+};
+let equip=Object.assign({seil:false,band:false,hanteln:false},store.get('mt_equip',{}));
+let voiceOn=store.get('mt_voice',true), beepOn=store.get('mt_beep',true), coachOn=store.get('mt_coach',true);
+let cat=store.get('mt_cat','all');
+const openFlows=new Set();
+
+/* ---------- Helfer ---------- */
+const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+const short=s=>(s>=60&&s%60===0)?`${s/60} min`:(s>60?`${fmt(s)} min`:`${s} s`);
+const durLabel=(sec,sides)=>sides?`2× ${short(sec)}`:short(sec);
+function spokenSec(s){
+  if(s===60) return 'eine Minute';
+  if(s===90) return 'eineinhalb Minuten';
+  if(s%60===0) return `${s/60} Minuten`;
+  return `${s} Sekunden`;
+}
+const spoken=st=>st.ex.sides?`je Seite ${spokenSec(st.sec)}`:spokenSec(st.sec);
+function resolveEx(id,depth){
+  depth=depth||0;
+  const ex=EX[id];
+  if(ex&&ex.eq&&!equip[ex.eq]&&ex.alt&&depth<5) return resolveEx(ex.alt,depth+1);
+  return ex;
+}
+function buildSteps(sess){
+  return sess.steps.map(([id,sec,rest,label])=>{
+    const orig=EX[id], ex=resolveEx(id);
+    return {ex,orig,sec:sec??ex.sec,rest:rest??15,label:label||''};
+  });
+}
+const SW=5;
+const workDur=st=>st.ex.sides?st.sec*2+SW:st.sec;
+function sessMinutes(steps){
+  let t=10;
+  steps.forEach((st,i)=>{t+=workDur(st); if(i<steps.length-1) t+=st.rest;});
+  return Math.round(t/60);
+}
+
+/* ---------- Audio ---------- */
+let deVoice=null, ac=null;
+function pickVoice(){
+  try{const vs=speechSynthesis.getVoices();deVoice=vs.find(v=>/^de[-_]DE/i.test(v.lang))||vs.find(v=>/^de/i.test(v.lang))||null;}catch(e){}
+}
+if('speechSynthesis' in window){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice);}catch(e){}}
+function say(text){
+  if(!voiceOn||!('speechSynthesis' in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(speakable(text));
+    u.lang='de-DE'; if(deVoice) u.voice=deVoice; u.rate=1.02;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function hush(){try{speechSynthesis.cancel();}catch(e){}}
+function ensureAudio(){
+  try{
+    if(!ac){const C=window.AudioContext||window.webkitAudioContext; if(C) ac=new C();}
+    if(ac&&ac.state==='suspended') ac.resume();
+  }catch(e){}
+}
+function beep(f,d,vol){
+  if(!beepOn||!ac) return;
+  f=f||880; d=d||.12; vol=vol||.2;
+  try{
+    const o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime;
+    o.type='sine'; o.frequency.value=f;
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.012); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+d+.03);
+  }catch(e){}
+}
+
+/* ---------- Coach: Tipps & Ansporn ---------- */
+const LINES={
+  go:['Los.','Und los.','Auf geht\'s.','Start.'],
+  praise:['Gut gemacht.','Sauber.','Stark.','Erledigt.','Das war gut.','Weiter so.','Eine weniger.'],
+  ten:['Noch zehn Sekunden.','Zehn Sekunden. Nicht nachlassen.','Noch zehn. Durchziehen.','Endspurt, zehn Sekunden.'],
+  tenCalm:['Noch zehn Sekunden. Ruhig atmen.','Zehn Sekunden. Locker lassen.','Noch zehn. Ruhig bleiben.'],
+  rest:['Kurz ausschütteln. Ruhig atmen.','Schluck Wasser, wenn du magst.','Schultern locker. Gleich geht\'s weiter.','Durchatmen. Du bist gut dabei.'],
+  side2:['Andere Seite. Los.','Seite zwei. Los.'],
+  half:['Halbzeit. Läuft.','Die Hälfte ist geschafft.'],
+  last:['Letzte Übung.','Noch eine Übung, dann hast du es.'],
+  end:['Session beendet. Du hast es durchgezogen, das zählt.','Fertig. Jede Einheit zählt, und die hier hast du gemacht.','Geschafft. Gut gemacht.'],
+  mot:{
+    warm:['Locker werden. Das ist erst der Anfang.','Gleichmäßiger Rhythmus.','Ruhig atmen, der Puls darf hochgehen.'],
+    stance:['Kleine Schritte, Deckung oben.','Auf den Ballen bleiben.','Nach jedem Schritt zurück in die Kampfstellung.'],
+    shadow:['Hände hoch, auch wenn es müde wird.','Bewegen, nicht stehen bleiben.','Ausatmen bei jedem Schlag.','Stell dir einen Gegner vor. Der wartet nicht.','Form vor Tempo.'],
+    clinch:['Ellbogen eng.','Aufrecht bleiben, Hüfte nah ran.','Ruhig atmen, nicht verkrampfen.'],
+    strength:['Die letzten Wiederholungen zählen am meisten.','Kontrolliert runter, kraftvoll hoch.','Wird es schwer, wirkt es.','Lieber sauber als viele.'],
+    stretch:['Ausatmen und ein Stück tiefer sinken lassen.','Ziehen ja, Schmerz nein.','Kiefer locker, Schultern locker.','Langsam atmen. Mit jedem Atemzug ein bisschen weiter.'],
+    hold:['Spannung halten, ruhig atmen.','Nicht die Luft anhalten.','Du hast das. Halten.'],
+    mobility:['Langsam und kontrolliert.','So groß, wie es schmerzfrei geht.','Ruhig atmen.']
+  }
+};
+const _last=new Map();
+function pick(arr){
+  if(arr.length===1) return arr[0];
+  let i; do{i=Math.floor(Math.random()*arr.length);}while(_last.get(arr)===i);
+  _last.set(arr,i); return arr[i];
+}
+function speakable(t){
+  return String(t).replace(/50\/50/g,'fünfzig zu fünfzig').replace(/°/g,' Grad').replace(/[–—]/g,', ').replace(/[()]/g,'').replace(/\s+/g,' ').trim();
+}
+function kind(ex){
+  if(ex.pose.length===1) return (ex.c==='hips'||ex.c==='upper')?'stretch':'hold';
+  if(ex.c==='hips'||ex.c==='upper') return 'mobility';
+  return ex.c;
+}
+const calm=ex=>['stretch','hold'].includes(kind(ex));
+/* Zeitpunkte für Tipps und Ansporn während einer Übung (Sekunden ab Start der Übung) */
+function planWork(st){
+  const ex=st.ex, k=kind(ex), out=[];
+  const seg=(t0,D,c0)=>{
+    if(D<20) return;
+    const first=Math.round(Math.min(15,Math.max(7,D*.3))), gap=D>=120?35:25;
+    let n=0;
+    for(let t=first;t<=D-14;t+=gap,n++){
+      out.push({at:t0+t,text:n%2===0?ex.cues[(c0+n/2)%ex.cues.length]:pick(LINES.mot[k])});
+    }
+  };
+  if(ex.sides){seg(0,st.sec,1); seg(st.sec+SW,st.sec,2);} else seg(0,st.sec,1);
+  return out;
+}
+function planRest(dur){
+  return dur>=40?[{at:Math.round(dur/2),text:pick(LINES.rest)}]:[];
+}
+function weekStart(){
+  const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-((d.getDay()+6)%7)); return d.getTime();
+}
+
+/* ---------- Kopfbereich ---------- */
+function renderSetup(){
+  $('#equip').innerHTML='<span class="setup-label">Ausrüstung zuhause</span><span class="chip fixed" aria-pressed="true">Matte</span>'+
+    Object.keys(EQ).map(k=>`<button class="chip" type="button" id="eq-${k}" data-eq="${k}" aria-pressed="${equip[k]}">${EQ[k]}</button>`).join('');
+  $('#voiceBtn').setAttribute('aria-pressed',voiceOn);
+  $('#beepBtn').setAttribute('aria-pressed',beepOn);
+  $('#coachBtn').setAttribute('aria-pressed',coachOn);
+  $('#pVoice').setAttribute('aria-pressed',voiceOn);
+}
+
+/* ---------- Sessions ---------- */
+function renderSessions(){
+  $('#sessList').innerHTML=SESSIONS.map((s,si)=>{
+    const steps=buildSteps(s), open=openFlows.has(s.id);
+    return `<article class="sess${si===0?' first':''}">
+      <div class="sess-min"><span class="num">${sessMinutes(steps)}</span><span class="unit">Min</span></div>
+      <div>
+        <h3>${esc(s.n)}</h3>
+        <p class="sub">${esc(s.sub)}</p>
+        <div class="tags">${s.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}<span class="tag">${steps.length} Übungen</span></div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" type="button" id="start-${s.id}" data-start="${s.id}">Start</button>
+        <button class="btn ghost" type="button" id="flowbtn-${s.id}" data-flow="${s.id}" aria-expanded="${open}" aria-controls="flow-${s.id}">${open?'Zuklappen':'Ablauf'}</button>
+      </div>
+      <ol class="flow" id="flow-${s.id}"${open?'':' hidden'}>${steps.map(st=>`<li>
+        <button type="button" data-ex="${st.ex.id}"><span class="fn">${esc(st.ex.n)}</span>${st.label?`<span class="lab">${esc(st.label)}</span>`:''}${st.ex!==st.orig?`<span class="swap">statt ${esc(st.orig.n)}, ${EQ[st.orig.eq]} fehlt</span>`:''}</button>
+        <span class="dur">${durLabel(st.sec,st.ex.sides)}</span></li>`).join('')}</ol>
+    </article>`;
+  }).join('');
+}
+function renderRecent(){
+  const log=store.get('mt_log',[]);
+  const df=d=>{try{return new Date(d).toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'});}catch(e){return '';}};
+  const ws=weekStart(), wk=log.filter(l=>l.t>=ws);
+  const wkLine=wk.length?`<p class="wk">Diese Woche: <b>${wk.length}</b> ${wk.length===1?'Session':'Sessions'}, <b>${wk.reduce((a,l)=>a+l.m,0)}</b> Minuten</p>`:'';
+  $('#recent').innerHTML='<h2 class="sec-h">Zuletzt erledigt</h2>'+wkLine+(log.length
+    ?'<ul>'+log.slice(0,6).map(l=>`<li><span>${esc(l.n)}</span><span>${df(l.t)} · ${l.m} min</span></li>`).join('')+'</ul>'
+    :'<p class="empty">Noch nichts erledigt. Fertige Sessions landen hier, auf diesem Gerät.</p>');
+}
+
+/* ---------- Katalog ---------- */
+function exCard(ex){
+  return `<button class="excard" type="button" data-ex="${ex.id}">
+    <span class="thumb">${sketch(ex,'thumb')}</span>
+    <span class="info"><span class="nm">${esc(ex.n)}</span>
+    <span class="mt"><span>${durLabel(ex.sec,ex.sides)}</span>${ex.eq?`<span class="eq${equip[ex.eq]?'':' miss'}">${EQ[ex.eq]}</span>`:''}</span></span>
+  </button>`;
+}
+function renderCatalog(){
+  $('#cats').innerHTML=[{id:'all',n:'Alle'},...CATS].map(c=>{
+    const ct=c.id==='all'?EXL.length:EXL.filter(e=>e.c===c.id).length;
+    return `<button class="chip" type="button" id="cat-${c.id}" data-cat="${c.id}" aria-pressed="${cat===c.id}">${esc(c.n)} <span class="ct">${ct}</span></button>`;
+  }).join('');
+  const list=cat==='all'?CATS:CATS.filter(c=>c.id===cat);
+  $('#catalog').innerHTML=list.map(c=>`<h2 class="cat-h">${esc(c.n)}</h2><div class="ex-grid">${EXL.filter(e=>e.c===c.id).map(exCard).join('')}</div>`).join('');
+}
+
+/* ---------- Detail ---------- */
+let lastFocus=null;
+function openSheet(id){
+  const ex=EX[id]; if(!ex) return;
+  lastFocus=document.activeElement;
+  const sub=ex.eq&&!equip[ex.eq]?resolveEx(id):null;
+  $('#sheetBody').innerHTML=`
+    <p class="eyebrow">${esc(CATN[ex.c])}</p>
+    <h2 class="sh-title" id="shTitle">${esc(ex.n)}</h2>
+    <div class="sh-meta"><span class="tag">${durLabel(ex.sec,ex.sides)}</span>${ex.sides?'<span class="tag">pro Seite</span>':''}${ex.mat?'<span class="tag">Matte</span>':''}${ex.eq?`<span class="tag">${EQ[ex.eq]}</span>`:''}</div>
+    <div class="sh-fig">${sketch(ex,'anim')}</div>
+    ${ex.focus?'<p class="legend"><i></i>Hier solltest du es spüren</p>':''}
+    <h3 class="sh-h">So geht's</h3>
+    <ul class="cues">${ex.cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
+    <div class="err"><h4>Typischer Fehler</h4><p>${esc(ex.err)}</p></div>
+    ${ex.note?`<p class="note">${esc(ex.note)}</p>`:''}
+    ${sub?`<p class="note swapnote">Ohne ${EQ[ex.eq]} nehmen die Sessions: ${esc(sub.n)}.</p>`:''}
+    <div class="sh-actions">
+      <button class="btn primary" type="button" id="single-${ex.id}" data-single="${ex.id}">Einzeln starten · ${durLabel(ex.sec,ex.sides)}</button>
+      <a class="btn ghost" href="https://www.youtube.com/results?search_query=${encodeURIComponent(ex.yt)}" target="_blank" rel="noopener">Video ↗</a>
+    </div>`;
+  $('#sheet').hidden=false;
+  document.body.classList.add('lock');
+  $('.sheet-panel').scrollTop=0;
+  $('#sheetClose').focus();
+}
+function closeSheet(){
+  $('#sheet').hidden=true;
+  if($('#player').hidden) document.body.classList.remove('lock');
+  if(lastFocus&&lastFocus.focus) try{lastFocus.focus();}catch(e){}
+}
+
+/* ---------- Player ---------- */
+const P={on:false,name:'',steps:[],i:0,phase:'ready',start:0,dur:0,paused:false,pausedAt:0,pausedTotal:0,t0:0,lastSec:null,switched:false,half:1,timer:null};
+let wl=null;
+async function lockOn(){try{if('wakeLock' in navigator) wl=await navigator.wakeLock.request('screen');}catch(e){wl=null;}}
+function lockOff(){try{if(wl) wl.release();}catch(e){} wl=null;}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&P.on&&P.phase!=='done') lockOn();});
+
+function openPlayer(name,steps){
+  ensureAudio();
+  Object.assign(P,{on:true,name,steps,t0:performance.now(),pausedTotal:0,paused:false});
+  $('#player').hidden=false; $('#player').classList.remove('paused');
+  document.body.classList.add('lock');
+  $('#pRun').hidden=false; $('#pDone').hidden=true; $('#pCtrl').hidden=false; $('#pConfirm').hidden=true;
+  $('#pSess').textContent=name;
+  renderPause();
+  lockOn();
+  clearInterval(P.timer); P.timer=setInterval(tick,100);
+  go(0,steps.length===1?5:(coachOn?15:10),steps.length===1?'Gleich':'Erste Übung');
+}
+function go(i,ready,lead,fromDone){
+  if(P.paused) P.pausedTotal+=performance.now()-P.pausedAt;
+  P.i=i; P.paused=false; P.readyLabel=(lead==='Erste Übung'||lead==='Gleich')?'Bereit':'Pause'; $('#player').classList.remove('paused'); renderPause();
+  const st=P.steps[i];
+  renderStep();
+  if(ready>0){
+    enter('ready',ready);
+    const n=P.steps.length, parts=[];
+    if(coachOn&&fromDone) parts.push(pick(LINES.praise));
+    if(coachOn&&n>=8&&i===Math.floor(n/2)) parts.push(pick(LINES.half));
+    if(coachOn&&n>1&&i===n-1) parts.push(pick(LINES.last));
+    if(/^Runde/.test(st.label)) parts.push(st.label+'.');
+    parts.push(`${lead||'Pause. Als Nächstes'}: ${st.ex.n}, ${spoken(st)}.`);
+    if(coachOn&&ready>=15) parts.push('Achte auf: '+st.ex.cues[0]+'.');
+    say(parts.join(' '));
+  } else {
+    enter('work',workDur(st));
+    beep(1320,.25);
+    say(`${st.ex.n}. Los.`);
+  }
+}
+function enter(phase,dur){
+  Object.assign(P,{phase,dur,start:performance.now(),lastSec:null,switched:false,half:1});
+  P.prompts=phase==='work'?planWork(P.steps[P.i]):planRest(dur); P.pi=0;
+  $('#player').dataset.phase=phase;
+  renderPhase();
+  tick();
+}
+const elapsed=()=>((P.paused?P.pausedAt:performance.now())-P.start)/1000;
+function tick(){
+  if(!P.on||P.phase==='done') return;
+  const el=elapsed(), st=P.steps[P.i];
+  let local=P.dur-el, half=1;
+  if(P.phase==='work'&&st.ex.sides){
+    if(el<st.sec) local=st.sec-el;
+    else if(el<st.sec+SW){local=st.sec+SW-el; half=1.5;}
+    else {local=2*st.sec+SW-el; half=2;}
+  }
+  if(half!==P.half){
+    P.half=half;
+    if(half===1.5){beep(1320,.22); say('Seite wechseln');} else if(half===2){beep(1320,.25); if(coachOn) say(pick(LINES.side2));}
+    renderPhase();
+  }
+  const s=Math.max(0,Math.ceil(local-1e-4));
+  if(s!==P.lastSec){
+    P.lastSec=s;
+    $('#pTime').textContent=fmt(s);
+    if(!P.paused&&s>=1&&s<=3) beep((P.phase==='ready'||P.half===1.5)?880:660,.12);
+    if(!P.paused&&P.phase==='work'&&P.half!==1.5&&s===10&&st.sec>=(coachOn?30:45))
+      say(coachOn?pick(calm(st.ex)?LINES.tenCalm:LINES.ten):'Noch zehn Sekunden');
+  }
+  if(!P.paused&&P.prompts){
+    while(P.pi<P.prompts.length&&el>=P.prompts[P.pi].at){
+      const pr=P.prompts[P.pi++];
+      if(coachOn&&el-pr.at<1.5) say(pr.text);
+    }
+  }
+  const n=P.steps.length, frac=P.phase==='work'?Math.min(1,el/P.dur):0;
+  $('#pBar').style.width=((P.i+frac)/n*100).toFixed(2)+'%';
+  if(!P.paused&&el>=P.dur) advance();
+}
+function advance(){
+  if(P.phase==='ready'){enter('work',workDur(P.steps[P.i])); beep(1320,.25); say(coachOn?pick(LINES.go):'Los'); return;}
+  if(P.i>=P.steps.length-1){finish(); return;}
+  go(P.i+1,P.steps[P.i].rest,null,true);
+}
+function renderPhase(){
+  const ready=P.phase==='ready';
+  const sw=P.phase==='work'&&P.half===1.5;
+  $('#player').dataset.phase=sw?'ready':P.phase;
+  $('#pPhase').textContent=P.paused?'Pausiert':(ready?P.readyLabel:(sw?'Wechseln':'Los'));
+  $('#pUp').hidden=!ready;
+  renderSide(); renderNext();
+}
+function renderSide(){
+  const st=P.steps[P.i];
+  $('#pSide').textContent=st.ex.sides?(P.phase==='work'?(P.half===1.5?'Gleich Seite 2':`Seite ${P.half} von 2`):'Beide Seiten'):'';
+}
+function renderNext(){
+  const st=P.steps[P.i], nx=P.steps[P.i+1];
+  if(P.phase==='ready') $('#pNext').innerHTML=`Dauer: <b>${durLabel(st.sec,st.ex.sides)}</b>${st.ex.sides?'. Zum Seitenwechsel gibt es 5 Sekunden Pause.':''}`;
+  else $('#pNext').innerHTML=nx?`Danach: <b>${esc(nx.ex.n)}</b>`:'Letzte Übung.';
+}
+function renderStep(){
+  const st=P.steps[P.i], ex=st.ex;
+  $('#pStep').textContent=`${P.i+1} / ${P.steps.length}`;
+  $('#pName').textContent=ex.n;
+  const lab=[st.label, st.ex!==st.orig?`Ersatz für ${st.orig.n}`:''].filter(Boolean).join(' · ');
+  $('#pLabel').textContent=lab; $('#pLabel').hidden=!lab;
+  $('#pFig').innerHTML=sketch(ex,'anim');
+  $('#pCues').innerHTML=`<ul class="cues">${ex.cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ul><div class="err"><h4>Typischer Fehler</h4><p>${esc(ex.err)}</p></div>`;
+  renderNext();
+}
+function renderPause(){
+  $('#pPlayTxt').textContent=P.paused?'Weiter':'Pause';
+  $('#player').classList.toggle('paused',P.paused);
+}
+function togglePause(){
+  if(!P.on||P.phase==='done') return;
+  const now=performance.now();
+  if(P.paused){P.start+=now-P.pausedAt; P.pausedTotal+=now-P.pausedAt; P.paused=false; ensureAudio();}
+  else {P.paused=true; P.pausedAt=now; hush();}
+  renderPause(); renderPhase();
+}
+function prevStep(){
+  if(!P.on||P.phase==='done') return;
+  if(P.phase==='work'&&elapsed()>3) go(P.i,5,'Nochmal');
+  else go(Math.max(0,P.i-1),5,'Zurück');
+}
+function nextStep(){
+  if(!P.on||P.phase==='done') return;
+  if(P.paused) togglePause();
+  if(P.phase==='ready'){P.start=performance.now()-P.dur*1000; advance(); return;}
+  if(P.i>=P.steps.length-1){finish(); return;}
+  go(P.i+1,5,'Weiter');
+}
+function finish(){
+  P.phase='done'; clearInterval(P.timer); lockOff();
+  beep(1320,.18); setTimeout(()=>beep(1760,.3),220);
+  const cheer=coachOn?pick(LINES.end):'Session beendet.';
+  say(cheer);
+  const mins=Math.max(1,Math.round((performance.now()-P.t0-P.pausedTotal)/60000));
+  const log=store.get('mt_log',[]); log.unshift({t:Date.now(),n:P.name,m:mins}); store.set('mt_log',log.slice(0,20));
+  const wkN=log.filter(l=>l.t>=weekStart()).length;
+  $('#pBar').style.width='100%';
+  $('#pRun').hidden=true; $('#pCtrl').hidden=true;
+  $('#pDone').hidden=false;
+  $('#pDone').innerHTML=`<p class="eyebrow">Erledigt</p><h2>${esc(P.name)}</h2>
+    <p class="cheer">${esc(cheer)}</p>
+    <div class="done-stats"><div><b>${mins}</b><span>Minuten</span></div><div><b>${wkN}.</b><span>Session diese Woche</span></div></div>
+    <button class="btn primary" type="button" id="pFinish">Fertig</button>
+    <p class="hint">Gespeichert unter „Zuletzt erledigt“, nur auf diesem Gerät.</p>`;
+  $('#pFinish').focus();
+}
+function closePlayer(){
+  P.on=false; clearInterval(P.timer); hush(); lockOff();
+  $('#player').hidden=true; $('#pConfirm').hidden=true;
+  if($('#sheet').hidden) document.body.classList.remove('lock');
+  renderRecent();
+}
+function askClose(){
+  if(P.phase==='done'){closePlayer(); return;}
+  if(!P.paused) togglePause();
+  $('#pConfirm').hidden=false; $('#pResume').focus();
+}
+
+/* ---------- Ereignisse ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,a'); if(!b) return;
+  const d=b.dataset;
+  if(d.eq){equip[d.eq]=!equip[d.eq]; store.set('mt_equip',equip); renderSetup(); renderSessions(); renderCatalog(); $('#eq-'+d.eq).focus(); return;}
+  if(d.tab){setTab(d.tab); return;}
+  if(d.cat){cat=d.cat; store.set('mt_cat',cat); renderCatalog(); $('#cat-'+cat).focus(); return;}
+  if(d.flow){
+    const id=d.flow; openFlows.has(id)?openFlows.delete(id):openFlows.add(id);
+    const ol=$('#flow-'+id), open=openFlows.has(id);
+    ol.hidden=!open; b.setAttribute('aria-expanded',open); b.textContent=open?'Zuklappen':'Ablauf'; return;
+  }
+  if(d.start){const s=SESSIONS.find(x=>x.id===d.start); openPlayer(s.n,buildSteps(s)); return;}
+  if(d.ex){openSheet(d.ex); return;}
+  if(d.single){const ex=EX[d.single]; closeSheet(); openPlayer(ex.n,[{ex,orig:ex,sec:ex.sec,rest:0,label:''}]); return;}
+  switch(b.id){
+    case 'voiceBtn': case 'pVoice': voiceOn=!voiceOn; store.set('mt_voice',voiceOn); if(!voiceOn) hush(); renderSetup(); break;
+    case 'beepBtn': beepOn=!beepOn; store.set('mt_beep',beepOn); renderSetup(); break;
+    case 'coachBtn': coachOn=!coachOn; store.set('mt_coach',coachOn); renderSetup(); break;
+    case 'testBtn': ensureAudio(); beep(880,.15); setTimeout(()=>beep(1320,.25),300); if(voiceOn) say(coachOn?'Stimme an. Ich sage Übungen und Zeiten an, gebe Tipps und treibe dich an.':'Stimme an. So klingen die Ansagen.'); break;
+    case 'sheetClose': closeSheet(); break;
+    case 'pClose': askClose(); break;
+    case 'pPlay': togglePause(); break;
+    case 'pPrev': prevStep(); break;
+    case 'pNextBtn': nextStep(); break;
+    case 'pResume': $('#pConfirm').hidden=true; if(P.paused) togglePause(); break;
+    case 'pQuit': closePlayer(); break;
+    case 'pFinish': closePlayer(); break;
+  }
+});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet') closeSheet();});
+document.addEventListener('keydown',e=>{
+  if(!$('#player').hidden){
+    if(e.key===' '&&P.phase!=='done'&&$('#pConfirm').hidden){e.preventDefault(); togglePause();}
+    else if(e.key==='Escape') askClose();
+    return;
+  }
+  if(e.key==='Escape'&&!$('#sheet').hidden) closeSheet();
+});
+function setTab(t){
+  ['sessions','catalog'].forEach(x=>{
+    $('#view-'+x).hidden=x!==t;
+    $('#tab-'+x).setAttribute('aria-selected',x===t);
+  });
+  store.set('mt_tab',t);
+}
+
+/* ---------- Skizzen-Animation per Script (läuft auch auf Handys, wo CSS-Animationen in SVG hängen) ---------- */
+const FRAME_MS=1300;
+function stepFigs(){
+  const now=performance.now();
+  document.querySelectorAll('svg.fig.anim').forEach(svg=>{
+    let t0=+svg.getAttribute('data-t0');
+    if(!t0){t0=now; svg.setAttribute('data-t0',String(now));}
+    const fr=svg.querySelectorAll('.fr');
+    const cur=Math.floor((now-t0)/FRAME_MS)%fr.length;
+    if(svg.getAttribute('data-cur')===String(cur)) return;
+    svg.setAttribute('data-cur',String(cur));
+    fr.forEach((g,i)=>{g.style.opacity=i===cur?'1':'0';});
+  });
+}
+setInterval(stepFigs,150);
+
+renderSetup(); renderSessions(); renderRecent(); renderCatalog();
+setTab(store.get('mt_tab','sessions'));
+})();
+</script>
+
+</body></html>
